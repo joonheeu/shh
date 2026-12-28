@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'">
+<title>쉿 개발용 가상 방송 환경</title><link rel="stylesheet" href="../ui/ui.css">
+<style>
+:root { color-scheme: dark; }
+body { height: 100vh; background: #0e1012; color: #e9eced; display: grid; grid-template-rows: 1fr auto auto; gap: 16px; padding: 16px; }
+.desk { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; min-height: 0; }
+.mon { position: relative; border: 6px solid #2e353a; border-radius: 10px; background: #15191c; overflow: hidden; }
+.game { position: absolute; inset: 0; width: 100%; height: 100%; }
+.win { position: absolute; display: flex; flex-direction: column; background: #20262b; border: 1px solid #3b444c; border-radius: 6px; overflow: hidden; }
+.win:focus-within { border-color: #8b99a3; }
+.win h2 { font-size: 13px; padding: 4px 12px; background: #2b3238; }
+.win ol { flex: 1; list-style: none; margin: 0; padding: 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; overflow: hidden; font-size: 13px; }
+.win li { background: #2f383e; border-radius: 6px; padding: 4px 10px; max-width: 85%; align-self: flex-start; overflow-wrap: anywhere; }
+.win li.me { align-self: flex-end; background: #3f5663; }
+.win form { padding: 8px; display: grid; gap: 8px; }
+.in { width: 100%; min-height: 36px; padding: 0 10px; border-radius: 6px; border: 1px solid #76838d; background: #12171b; user-select: text; }
+.in::placeholder { color: #a9b4bc; }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; height: 36px; display: flex; justify-content: flex-end; align-items: center; background: #1a1f23; }
+.bar button { height: 36px; padding: 0 12px; font-size: 15px; }
+.bar button:hover { background: #2b3238; }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+.ctl button { min-height: 32px; padding: 0 12px; border-radius: 6px; background: #262c31; }
+.ctl button:hover { background: #343c42; }
+.ctl button[aria-pressed='true'] { background: #e9eced; color: #14181b; font-weight: 600; }
+.air { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; font-size: 13px; }
+canvas { width: 100%; height: 48px; background: #15191c; border-radius: 6px; display: block; }
+</style>
+</head>
+<body>
+<div class="desk">
+  <div class="mon" id="sim-1" data-label="LG ULTRAGEAR">
+    <svg class="game" aria-hidden="true" viewBox="0 0 320 300" preserveAspectRatio="xMidYMid slice"><rect width="320" height="300" fill="#24475a"/><circle cx="236" cy="72" r="22" fill="#e9d9a6"/><path d="M0 188l52-44 46 34 58-58 62 62 40-28 62 40v106H0z" fill="#1c3746"/><path d="M0 222h120v-14h72v22h128v70H0z" fill="#23402f"/><rect x="146" y="172" width="14" height="24" rx="3" fill="#f0ede2"/><rect x="143" y="164" width="20" height="12" rx="4" fill="#d2603d"/></svg>
+    <section class="win" id="11" data-exe="game.exe" data-title="게임" style="left:16px;bottom:52px;width:260px;height:120px"><h2>게임 채팅</h2><ol></ol><form><input class="in" aria-label="게임 채팅" placeholder="게임 채팅"></form></section>
+    <section class="win" id="12" data-exe="chrome.exe" data-title="로그인" style="right:16px;top:16px;width:220px"><h2>로그인</h2><form><input class="in" aria-label="아이디" placeholder="아이디"><input class="in" type="password" aria-label="비밀번호" placeholder="비밀번호"></form></section>
+    <div class="bar"></div>
+  </div>
+  <div class="mon" id="sim-2" data-label="DELL U2723QE">
+    <section class="win" id="21" data-exe="kakaotalk.exe" data-title="매니저" style="left:24px;top:52px;width:44%;height:calc(100% - 140px)"><h2>매니저</h2><ol><li>내일 합방 몇 시로 잡을까요?</li><li>아직 공지 전이라 비밀이에요</li></ol><form><input class="in" aria-label="매니저에게 메시지" placeholder="메시지 입력"></form></section>
+    <section class="win" id="22" data-exe="chrome.exe" data-title="방송 채팅" style="right:24px;top:52px;width:44%;height:calc(100% - 140px)"><h2>방송 채팅</h2><ol><li>오늘 몇 시까지 해요?</li><li>방금 점프 뭐임</li><li>공지 어디서 봐요</li></ol><form><input class="in" aria-label="방송 채팅 입력" placeholder="채팅 입력"></form></section>
+    <div class="bar"><button id="tray" aria-label="쉿 설정 열기"><span class="logo" style="font-size:16px">쉿</span></button></div>
+  </div>
+</div>
+<div class="air"><span>시청자에게 들리는 소리</span><canvas id="air"></canvas></div>
+<div class="ctl">
+  <button data-do="sim-talking" aria-pressed="false">말하는 중</button>
+  <button data-do="sim-plug" data-invert aria-pressed="false">마이크 뽑기</button>
+  <button data-do="sim-user-mute" aria-pressed="false">직접 음소거</button>
+  <button data-do="sim-stuck" aria-pressed="false">음소거 고장</button>
+  <button data-do="sim-single" aria-pressed="false">모니터 하나만</button>
+  <button data-do="sim-kill">보조 프로그램 강제 종료</button>
+</div>
+<script type="module" src="desk.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src blob:">
+<title>쉿 표시</title><link rel="stylesheet" href="ui.css">
+<style>
+html, body { background: transparent; overflow: hidden; }
+#tag { position: absolute; left: 0; top: 0; width: max-content; display: flex; align-items: center; gap: var(--s2); min-height: 28px; padding: 0 10px; border-radius: var(--r-control); font-size: 13px; font-weight: 600; white-space: nowrap; background: #1b1e21; color: #f1f3f4; border: 1px solid #4a525a; animation: show var(--fast) var(--ease); }
+#tag.off { background: var(--quiet); color: var(--on-quiet); border-color: #9c7510; }
+#tag.leak { background: #7a2e0e; border-color: #c2571f; }
+#tag.offer, #tag.done { padding-right: var(--s1); min-height: 36px; }
+#tag.alert { background: var(--alarm-bg); color: #fff; border-color: #7d1a14; padding: var(--s3); max-width: 340px; white-space: normal; align-items: flex-start; font-size: 14px; }
+#tag.alert p { font-weight: 400; font-size: 13px; margin-top: 2px; }
+#tag.alert .i { margin-top: 2px; }
+#tag.gone { opacity: 0; transition: opacity 100ms; }
+button { min-height: 28px; padding: 0 10px; border-radius: 4px; background: #ffffff24; font-weight: 600; }
+button:hover { background: #ffffff3d; }
+button.x { padding: 0; width: 28px; display: grid; place-items: center; background: none; }
+button.x:hover { background: #ffffff24; }
+.alert .act { margin-top: var(--s2); min-height: 32px; background: #fff; color: #7d1a14; }
+.alert .act:hover { background: #ffe5e2; }
+@keyframes show { from { opacity: 0; } }
+</style>
+</head>
+<body><div id="tag" role="status" hidden></div><script type="module" src="overlay.js"></script></body>
+</html>

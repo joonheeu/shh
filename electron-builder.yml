@@ -1,0 +1,29 @@
+appId: io.github.joonheeu.shh
+productName: 쉿
+executableName: Shh
+artifactName: shh-setup-${version}.${ext}
+directories:
+  output: builds
+files:
+  - app/**
+  - '!app/sim'
+  - assets/*.png
+extraResources:
+  - from: helper/target/x86_64-pc-windows-gnu/release/shh-guard.exe
+    to: shh-guard.exe
+electronLanguages: [ko, en-US]
+win:
+  target: nsis
+  icon: assets/icon.png
+nsis:
+  # 사용자 폴더에 설치해 관리자 권한을 묻지 않는다.
+  oneClick: true
+  perMachine: false
+  packElevateHelper: false
+  # 끄지 않기로 한 창의 제목이 설정에 있으므로 제거할 때 함께 지운다.
+  deleteAppDataOnUninstall: true
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true

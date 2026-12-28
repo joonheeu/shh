@@ -1,0 +1,4 @@
+node_modules/
+helper/target/
+builds/
+.DS_Store

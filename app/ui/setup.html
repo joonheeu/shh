@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src blob:">
+<title>쉿</title><link rel="stylesheet" href="ui.css">
+<style>
+body { height: 100vh; background: var(--bg); }
+section { height: 100vh; padding: var(--s6); display: flex; flex-direction: column; }
+h1 { font-size: 20px; line-height: 1.35; letter-spacing: -0.02em; font-weight: 700; }
+.pick { flex: 1; display: grid; place-items: center; }
+.field { display: grid; gap: var(--s1); }
+.field b { font-weight: 600; }
+footer { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); margin-top: var(--s6); }
+footer .main { margin-left: auto; }
+#try { width: 100%; min-height: 44px; margin-top: var(--s4); padding: 0 var(--s3); border: 1px solid var(--edge); border-radius: var(--r-control); background: var(--bg); user-select: text; }
+#try::placeholder { color: var(--ink-2); }
+.wave { position: relative; margin-top: var(--s4); display: grid; grid-template-columns: 1fr auto; gap: var(--s2); align-items: center; }
+canvas { width: 100%; height: 128px; display: block; border-radius: var(--r-control); background: var(--sunk); }
+#play { width: 40px; height: 128px; display: grid; place-items: center; border-radius: var(--r-control); background: var(--sunk); }
+#play:hover:enabled { background: var(--hover); }
+#result { margin-top: var(--s4); display: flex; gap: var(--s2); min-height: 66px; }
+#result .i { margin-top: 3px; }
+#result.bad { color: var(--alarm); }
+#result.bad .sub { color: inherit; }
+</style>
+</head>
+<body>
+<section id="s1" class="enter">
+  <h1 id="t1">방송에 나가는 모니터를 고르세요</h1>
+  <p class="sub" id="single" hidden>모니터가 하나면 단축키와 비밀번호 칸만 보호합니다.</p>
+  <div class="pick"><div id="map"></div></div>
+  <label class="field"><b>방송 프로그램에서 쓰는 마이크</b><select id="mic"></select></label>
+  <footer><span class="logo">쉿</span><button class="btn main" id="next">다음</button></footer>
+</section>
+<section id="s2" hidden>
+  <h1>말하면서 아무 글이나 길게 쳐 보세요</h1>
+  <input id="try" autocomplete="off" aria-label="연습 입력" placeholder="비밀번호는 치지 마세요">
+  <div class="wave"><canvas id="cv" role="img" aria-label="마이크에 들어온 소리"></canvas><button id="play" disabled aria-label="녹음한 소리 듣기"></button></div>
+  <div id="result" role="status"></div>
+  <p class="sub" style="margin-top:auto">녹음한 소리는 이 창을 닫으면 지워집니다.</p>
+  <footer><button class="btn" id="back">이전</button><button class="btn main" id="start">시작하기</button></footer>
+</section>
+<script type="module" src="setup.js"></script>
+</body>
+</html>
