@@ -22,6 +22,7 @@ nsis:
   packElevateHelper: false
   # 끄지 않기로 한 창의 제목이 설정에 있으므로 제거할 때 함께 지운다.
   deleteAppDataOnUninstall: true
+  include: scripts/uninstall.nsh
 electronFuses:
   runAsNode: false
   enableNodeOptionsEnvironmentVariable: false

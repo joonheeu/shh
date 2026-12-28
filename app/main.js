@@ -15,7 +15,8 @@ if (process.platform !== 'win32' && !SIM) {
   console.error('이 앱은 Windows에서만 작동합니다. 화면은 pnpm dev로 볼 수 있습니다.')
   app.exit(1)
 }
-if (SIM) app.setPath('userData', process.env.SHH_DATA ?? path.join(app.getPath('temp'), 'shh-dev'))
+// 앱 이름은 임시라 폴더 이름에 쓰지 않는다. 제거 프로그램도 package.json의 name과 같은 이 폴더를 지운다.
+app.setPath('userData', SIM ? (process.env.SHH_DATA ?? path.join(app.getPath('temp'), 'shh-dev')) : path.join(app.getPath('appData'), 'shh'))
 if (!app.requestSingleInstanceLock()) app.exit(0)
 
 const sim = SIM ? await import('./sim/sim.js') : null

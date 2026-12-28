@@ -16,9 +16,12 @@ function draw(s) {
 
 // ── 소리 확인 ──
 
-let rec, ctx, level, clicks, raf, t0 = 0, keys = 0, peaks = [], marks = [], guardAt = null, audio, stopTimer
+let rec, input, ctx, level, clicks, raf, t0 = 0, keys = 0, peaks = [], marks = [], guardAt = null, audio, stopTimer
 
-async function listen() {
+/** 마이크를 여는 데 1초 넘게 걸리기도 해서 치기 전에 미리 연다. */
+const prepare = () => (input ??= openMic())
+
+async function openMic() {
   ctx = new AudioContext()
   let stream
   if (state.sim) {
@@ -39,6 +42,17 @@ async function listen() {
   level = ctx.createAnalyser()
   level.fftSize = 2048
   ctx.createMediaStreamSource(stream).connect(level)
+  return stream
+}
+
+function closeMic() {
+  input?.then((stream) => stream.getTracks().forEach((t) => t.stop())).catch(() => {})
+  input = null
+  ctx?.close()
+  ctx = null
+}
+
+function begin(stream) {
   rec = new MediaRecorder(stream)
   const chunks = []
   rec.ondataavailable = (e) => chunks.push(e.data)
@@ -142,8 +156,9 @@ $('#try').onkeydown = async (e) => {
     if (audio) reset()
     opening = true
     try {
-      await listen()
+      begin(await prepare())
     } catch {
+      closeMic()
       return say('alert', '이 마이크의 소리를 들을 수 없습니다', '확인을 건너뛰고 시작할 수 있습니다. Windows 설정에서 마이크 접근이 켜져 있는지도 확인하세요.', true)
     } finally {
       opening = false
@@ -188,9 +203,9 @@ $('#play').onclick = () => {
 }
 
 const show = (a, b) => { $(a).hidden = true; $(b).hidden = false; $(b).className = 'enter' }
-$('#next').onclick = () => { show('#s1', '#s2'); reset(); $('#try').focus() }
-$('#back').onclick = () => { reset(); show('#s2', '#s1'); $('#next').focus() }
-$('#start').onclick = () => { reset(); shh.do('start') }
+$('#next').onclick = () => { show('#s1', '#s2'); reset(); prepare().catch(() => {}); $('#try').focus() }
+$('#back').onclick = () => { reset(); closeMic(); show('#s2', '#s1'); $('#next').focus() }
+$('#start').onclick = () => { reset(); closeMic(); shh.do('start') }
 matchMedia('(prefers-color-scheme: dark)').onchange = () => paint()
 playing(false)
 

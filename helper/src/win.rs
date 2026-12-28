@@ -1,6 +1,7 @@
 //! Windows 연결부. 키가 눌린 시점, 앞에 있는 창, 비밀번호 칸, 녹음 장치를 다룬다.
 
 use crate::{App, Audio, MicInfo, guard::{MicErr, Rect, Win, is_typing}, read_lines};
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering::Relaxed};
 use std::sync::mpsc::channel;
@@ -162,6 +163,9 @@ unsafe fn front(owner: u32) -> Option<Win> {
     }
 }
 
+const SHORTCUT_KEYS: [VIRTUAL_KEY; 4] = [VK_CONTROL, VK_MENU, VK_LWIN, VK_RWIN];
+thread_local!(static HELD: Cell<u8> = const { Cell::new(0) });
+
 /// 글자 키가 눌렸는지만 답한다. 키 번호는 이 함수 밖으로 나가지 않는다.
 unsafe fn typed(input: LPARAM) -> bool {
     unsafe {
@@ -172,9 +176,12 @@ unsafe fn typed(input: LPARAM) -> bool {
             return false;
         }
         let key = raw.data.keyboard;
-        let down = |vk: VIRTUAL_KEY| GetAsyncKeyState(vk.0 as i32) < 0;
         let released = key.Flags as u32 & RI_KEY_BREAK != 0;
-        !released && is_typing(key.VKey, down(VK_CONTROL) || down(VK_MENU) || down(VK_LWIN) || down(VK_RWIN))
+        // 입력은 조금 늦게 도착하므로 지금 상태를 물으면 이미 뗀 Ctrl을 놓친다. 도착한 순서대로 센다.
+        if let Some(i) = SHORTCUT_KEYS.iter().position(|vk| vk.0 == key.VKey) {
+            HELD.with(|h| h.set(if released { h.get() & !(1 << i) } else { h.get() | 1 << i }));
+        }
+        !released && is_typing(key.VKey, HELD.get() != 0)
     }
 }
 
@@ -186,6 +193,9 @@ unsafe fn listen(hwnd: HWND, on: bool) -> bool {
         dwFlags: if on { RIDEV_INPUTSINK } else { RIDEV_REMOVE },
         hwndTarget: if on { hwnd } else { HWND::default() },
     };
+    // 듣지 않는 동안 누르거나 뗀 것은 모르므로 시작할 때의 상태에서 센다.
+    let held = SHORTCUT_KEYS.iter().enumerate().filter(|(_, vk)| unsafe { GetAsyncKeyState(vk.0 as i32) } < 0);
+    HELD.set(held.fold(0, |bits, (i, _)| bits | 1 << i));
     unsafe { RegisterRawInputDevices(&[device], size_of::<RAWINPUTDEVICE>() as u32).is_ok() }
 }
 
