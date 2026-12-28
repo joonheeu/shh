@@ -41,6 +41,33 @@ function drawKey({ hotkey, hotkeyOk }) {
   note.textContent = recording ? 'Ctrl이나 Alt와 함께. Esc는 취소' : hotkeyOk ? '방송 모니터에서도 작동합니다.' : '다른 앱이 쓰는 단축키입니다.'
 }
 
+const ago = new Intl.RelativeTimeFormat('ko', { numeric: 'auto' })
+function since(at) {
+  const min = Math.floor((Date.now() - at) / 60_000)
+  return min < 1 ? '방금' : min < 60 ? ago.format(-min, 'minute') : ago.format(-Math.floor(min / 60), 'hour')
+}
+
+function drawUpdate({ update: u, version }) {
+  $('#uphead').textContent = u.phase === 'ready' ? `새 버전 ${u.version}` : `버전 ${version}`
+  const note = $('#upnote')
+  note.classList.toggle('bad', u.phase === 'failed')
+  const text = {
+    checking: '새 버전을 확인하고 있습니다.',
+    latest: u.at && `최신 버전입니다. ${since(u.at)} 확인`,
+    downloading: `${u.version} 받는 중 ${u.percent}%`,
+    ready: '다시 시작하는 동안에는 보호하지 않습니다.',
+    failed: '확인하지 못했습니다. 인터넷 연결을 확인하세요.',
+  }[u.phase]
+  note.replaceChildren(text ?? el('button', { class: 'text', textContent: '바뀐 내용 보기', onclick: () => shh.do('link', 'changes') }))
+  const b = $('#upbtn')
+  b.hidden = u.phase === 'downloading'
+  b.disabled = u.phase === 'checking'
+  b.classList.toggle('main', u.phase === 'ready')
+  b.textContent = u.phase === 'ready' ? '다시 시작' : '업데이트 확인'
+  b.onclick = () => shh.do(u.phase === 'ready' ? 'update-install' : 'update-check')
+  $('#more span').replaceChildren(u.phase === 'ready' ? el('b', { textContent: `새 버전 ${u.version} 설치하기` }) : '정보와 한계')
+}
+
 function draw(s) {
   state = s
   $('#power').setAttribute('aria-checked', !s.paused)
@@ -50,14 +77,21 @@ function draw(s) {
   drawWindows(s)
   drawKey(s)
   $('#voice').setAttribute('aria-checked', s.voiceFirst)
-  $('#version').textContent = `버전 ${s.version}`
-  $('#source').hidden = !s.links.source
+  $('#auto').setAttribute('aria-checked', s.autoUpdate)
+  $('#mail').textContent = s.email
+  drawUpdate(s)
   $('#sponsor').hidden = !s.links.sponsor
-  $('#links').hidden = !s.links.source && !s.links.sponsor
 }
 
 $('#power').onclick = () => shh.do('pause', !state.paused)
 $('#voice').onclick = () => shh.do('voice-first', !state.voiceFirst)
+$('#auto').onclick = () => shh.do('auto-update', !state.autoUpdate)
+$('#mail').onclick = () => shh.do('feedback')
+$('#copy').onclick = async () => {
+  await shh.do('copy-email')
+  $('#copy').textContent = '복사됨'
+  setTimeout(() => ($('#copy').textContent = '주소 복사'), 2000)
+}
 $('#quit').onclick = () => shh.do('quit')
 $('#source').onclick = () => shh.do('link', 'source')
 $('#sponsor').onclick = () => shh.do('link', 'sponsor')

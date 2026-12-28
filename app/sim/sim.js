@@ -1,8 +1,10 @@
 // Windows 없이 화면과 흐름을 보는 개발 모드. 창·모니터·마이크만 가짜이고 규칙과 복구는 실제 보조 프로그램이 맡는다.
+import { EventEmitter } from 'node:events'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { app } from 'electron'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const MICS = [
@@ -52,7 +54,26 @@ function sendWindow() {
 
 const send = (msg) => host.send({ t: 'sim', ...msg })
 
+// 업데이트도 흉내 낸다. 단추를 켜 두면 새 버전이 있는 것처럼 받는다.
+let hasUpdate = false
+export const updater = Object.assign(new EventEmitter(), {
+  async checkForUpdates() {
+    await new Promise((ok) => setTimeout(ok, 600))
+    if (!hasUpdate) return updater.emit('update-not-available', {})
+    updater.emit('update-available', { version: '0.2.0' })
+    for (let percent = 0; percent <= 100; percent += 4) {
+      await new Promise((ok) => setTimeout(ok, 60))
+      updater.emit('download-progress', { percent })
+    }
+    updater.emit('update-downloaded', { version: '0.2.0' })
+  },
+  quitAndInstall: () => app.quit(),
+})
+
 export const actions = {
+  'sim-update'(on) {
+    hasUpdate = on
+  },
   'sim-layout'(next) {
     layout = next
     host.refresh()

@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 
-const DEFAULTS = { ready: false, broadcast: null, mic: null, exempt: [], voiceFirst: false, hotkey: 'Control+Alt+K', offers: 0 }
+const DEFAULTS = { ready: false, broadcast: null, mic: null, exempt: [], voiceFirst: false, autoUpdate: true, hotkey: 'Control+Alt+K', offers: 0 }
 
 const text = (v) => typeof v === 'string' && v.length <= 512
 const VALID = {
@@ -9,6 +9,7 @@ const VALID = {
   mic: (v) => v === null || (text(v?.id) && text(v.name)),
   exempt: (v) => Array.isArray(v) && v.every((w) => text(w?.exe) && text(w.title)),
   voiceFirst: (v) => typeof v === 'boolean',
+  autoUpdate: (v) => typeof v === 'boolean',
   hotkey: (v) => v === null || (text(v) && /^((Control|Alt|Shift)\+)+[A-Z0-9]+$/i.test(v)),
   offers: Number.isInteger,
 }

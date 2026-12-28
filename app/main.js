@@ -1,10 +1,12 @@
-import { app, BrowserWindow, Menu, Tray, desktopCapturer, globalShortcut, ipcMain, nativeImage, screen, session, shell } from 'electron'
+import { app, BrowserWindow, clipboard, Menu, Tray, desktopCapturer, globalShortcut, ipcMain, nativeImage, screen, session, shell } from 'electron'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { startHelper } from './helper.js'
-import { SOURCE_URL, SPONSOR_URL } from './links.js'
+import { FEEDBACK_EMAIL, SOURCE_URL, SPONSOR_URL } from './links.js'
 import { openSettings } from './settings.js'
 import { findBroadcast, placeTag, setExempt, shouldOffer, status, windowKey, windowList } from './state.js'
+import { startUpdates } from './update.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const SIM = !app.isPackaged && process.argv.includes('--sim')
@@ -21,7 +23,7 @@ if (!app.requestSingleInstanceLock()) app.exit(0)
 
 const sim = SIM ? await import('./sim/sim.js') : null
 
-let settings, helper, tray, setup, panel, overlay
+let settings, helper, updates, tray, setup, panel, overlay
 let guard = null
 let mics = []
 let down = false
@@ -55,7 +57,7 @@ const broadcast = () => findBroadcast(settings.data.broadcast, displays())
 function snapshot() {
   const all = displays()
   const b = broadcast()
-  const { mic, exempt, voiceFirst, hotkey, ready } = settings.data
+  const { mic, exempt, voiceFirst, autoUpdate, hotkey, ready } = settings.data
   return {
     status: status({ down, guard, paused, broadcast: b, displays: all, mics }),
     muted: !!guard?.muted,
@@ -71,7 +73,10 @@ function snapshot() {
     ready,
     sim: SIM,
     version: app.getVersion(),
-    links: { sponsor: !!SPONSOR_URL, source: !!SOURCE_URL },
+    update: updates?.state ?? { phase: 'idle' },
+    autoUpdate,
+    email: FEEDBACK_EMAIL,
+    links: { sponsor: !!SPONSOR_URL },
   }
 }
 
@@ -308,8 +313,17 @@ const actions = {
   },
   restart: () => helper.restart(),
   'sound-settings': () => shell.openExternal('ms-settings:sound'),
+  'auto-update': (on) => settings.set({ autoUpdate: on === true }),
+  'update-check': () => updates?.check(),
+  'update-install': () => updates?.install(),
+  'copy-email': () => clipboard.writeText(FEEDBACK_EMAIL),
+  /** 버전만 미리 적는다. 창 제목이나 설정은 넣지 않으며, 보내기 전에 사용자가 고칠 수 있다. */
+  feedback() {
+    const body = `\n\n\n쉿 ${app.getVersion()}, Windows ${os.release()}`
+    shell.openExternal(`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('쉿 의견')}&body=${encodeURIComponent(body)}`)
+  },
   link(name) {
-    const url = { sponsor: SPONSOR_URL, source: SOURCE_URL }[name]
+    const url = { sponsor: SPONSOR_URL, source: SOURCE_URL, changes: `${SOURCE_URL}/releases` }[name]
     if (url) shell.openExternal(url)
   },
   quit: () => app.quit(),
@@ -384,6 +398,8 @@ app.whenReady().then(async () => {
     },
   })
   sim?.ready()
+  const updater = sim ? sim.updater : (await import('electron-updater')).default.autoUpdater
+  updates = startUpdates({ updater, auto: () => settings.data.autoUpdate, onChange: refresh })
 
   tray = new Tray(trayIcon('on'))
   // 열린 패널은 트레이를 누르는 순간 포커스를 잃고 닫힌다. 바로 다시 열지 않는다.

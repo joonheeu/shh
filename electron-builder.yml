@@ -2,6 +2,10 @@ appId: io.github.joonheeu.shh
 productName: 쉿
 executableName: Shh
 artifactName: shh-setup-${version}.${ext}
+# 저장소는 package.json의 repository에서 읽는다. 초안으로 올라가며, 사람이 공개해야 사용자에게 나간다.
+publish:
+  provider: github
+  releaseType: draft
 directories:
   output: builds
 files:
