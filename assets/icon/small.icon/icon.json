@@ -77,6 +77,24 @@
     "enabled": false,
     "value": 0
    }
+  },
+  {
+   "layers": [
+    {
+     "glass": true,
+     "image-name": "l4.svg",
+     "name": "l4"
+    }
+   ],
+   "shadow": {
+    "kind": "neutral",
+    "opacity": 0.45
+   },
+   "specular": true,
+   "translucency": {
+    "enabled": false,
+    "value": 0
+   }
   }
  ],
  "supported-platforms": {

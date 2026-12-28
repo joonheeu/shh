@@ -92,8 +92,26 @@
    },
    "specular": true,
    "translucency": {
-    "enabled": true,
-    "value": 0.12
+    "enabled": false,
+    "value": 0
+   }
+  },
+  {
+   "layers": [
+    {
+     "glass": true,
+     "image-name": "l5.svg",
+     "name": "l5"
+    }
+   ],
+   "shadow": {
+    "kind": "neutral",
+    "opacity": 0.45
+   },
+   "specular": true,
+   "translucency": {
+    "enabled": false,
+    "value": 0
    }
   }
  ],
