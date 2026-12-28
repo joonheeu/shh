@@ -169,7 +169,10 @@ function open(page, options) {
 
 function openSetup() {
   if (setup && !setup.isDestroyed()) return setup.show()
-  setup = open('ui/setup.html', { width: 560, height: 480, useContentSize: true, resizable: false, maximizable: false, fullscreenable: false })
+  setup = open('ui/setup.html', { width: 560, height: 480, resizable: false, maximizable: false, fullscreenable: false, backgroundColor: '#111213',
+    // 어두운 무대가 창 맨 위까지 이어지게 제목 표시줄을 직접 그린다.
+    titleBarStyle: 'hidden', titleBarOverlay: { color: '#111213', symbolColor: '#ffffff', height: 40 }, trafficLightPosition: { x: 490, y: 14 },
+  })
   setup.once('ready-to-show', () => setup.show())
   setup.on('blur', () => helper.send({ t: 'test', on: false }))
   setup.on('closed', () => {

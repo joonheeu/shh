@@ -1,4 +1,5 @@
 ﻿[Console]::OutputEncoding=[Text.Encoding]::UTF8
+if (Get-Process Shh,shh-guard -EA 0) { '쉿을 먼저 종료하세요. 켜져 있으면 두 프로그램이 같은 마이크를 다룹니다.'; exit 1 }
 Add-Type -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition @'
 using System; using System.Diagnostics; using System.Collections.Generic; using System.Runtime.InteropServices; using System.Text; using System.Threading; using System.Windows.Forms; using System.IO;
 [Guid("5CDF2C82-841E-4546-9722-0CF74078229A"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IAEV{int a();int b();int c();int d();int e();int f();int g();int h();int i();int j();int k();[PreserveSig]int SetMute([MarshalAs(UnmanagedType.Bool)]bool m,ref Guid g);[PreserveSig]int GetMute([MarshalAs(UnmanagedType.Bool)]out bool m);}

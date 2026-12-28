@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const MICS = [
   { id: 'sim-main', name: '마이크 (Shure MV7)', muted: false },
-  { id: 'sim-cam', name: '마이크 (웹캠)', muted: false },
+  { id: 'sim-cam', name: '마이크(High Definition Audio Device 2- Webcam)', muted: false },
 ]
 const world = path.join(process.env.SHH_DATA ?? os.tmpdir(), 'shh-sim-mic.json')
 fs.mkdirSync(path.dirname(world), { recursive: true })

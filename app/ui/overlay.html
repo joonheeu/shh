@@ -5,20 +5,20 @@
 <title>쉿 표시</title><link rel="stylesheet" href="ui.css">
 <style>
 html, body { background: transparent; overflow: hidden; }
-#tag { position: absolute; left: 0; top: 0; width: max-content; display: flex; align-items: center; gap: var(--s2); min-height: 28px; padding: 0 10px; border-radius: var(--r-control); font-size: 13px; font-weight: 600; white-space: nowrap; background: #1b1e21; color: #f1f3f4; border: 1px solid #4a525a; animation: show var(--fast) var(--ease); }
-#tag.off { background: var(--quiet); color: var(--on-quiet); border-color: #9c7510; }
-#tag.leak { background: #7a2e0e; border-color: #c2571f; }
-#tag.offer, #tag.done { padding-right: var(--s1); min-height: 36px; }
-#tag.alert { background: var(--alarm-bg); color: #fff; border-color: #7d1a14; padding: var(--s3); max-width: 340px; white-space: normal; align-items: flex-start; font-size: 14px; }
-#tag.alert p { font-weight: 400; font-size: 13px; margin-top: 2px; }
-#tag.alert .i { margin-top: 2px; }
+#tag { position: absolute; left: 0; top: 0; width: max-content; display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px 0 10px; border-radius: 14px; font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--stage); color: var(--stage-ink); box-shadow: inset 0 0 0 1px #ffffff26; animation: show var(--fast) var(--ease); }
+#tag.off { background: var(--quiet); color: var(--on-quiet); box-shadow: inset 0 0 0 1px #0000001f; }
+#tag.leak .i { color: #ff9a5c; }
+#tag.offer, #tag.done { min-height: 36px; padding: 0 var(--s1) 0 var(--s3); border-radius: 18px; }
+#tag.alert { gap: var(--s3); max-width: 344px; padding: var(--s3) var(--s2) var(--s3) var(--s4); border-radius: 12px; white-space: normal; align-items: flex-start; font-size: 14px; }
+#tag.alert > span .i { width: 20px; height: 20px; margin-top: 1px; color: var(--live); }
+#tag.alert p { margin-top: 2px; font-weight: 400; font-size: 13px; color: var(--stage-ink-2); text-wrap: pretty; }
 #tag.gone { opacity: 0; transition: opacity 100ms; }
-button { min-height: 28px; padding: 0 10px; border-radius: 4px; background: #ffffff24; font-weight: 600; }
+button { min-height: 28px; padding: 0 var(--s3); border-radius: 14px; background: #ffffff24; font-weight: 600; }
 button:hover { background: #ffffff3d; }
-button.x { padding: 0; width: 28px; display: grid; place-items: center; background: none; }
-button.x:hover { background: #ffffff24; }
-.alert .act { margin-top: var(--s2); min-height: 32px; background: #fff; color: #7d1a14; }
-.alert .act:hover { background: #ffe5e2; }
+button.x { flex: none; padding: 0; width: 28px; display: grid; place-items: center; background: none; color: var(--stage-ink-2); }
+button.x:hover { background: #ffffff24; color: #fff; }
+.alert .act { margin-top: var(--s3); min-height: 32px; border-radius: var(--r-control); background: #fff; color: #111213; }
+.alert .act:hover { background: #e3e3e5; }
 @keyframes show { from { opacity: 0; } }
 </style>
 </head>

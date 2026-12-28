@@ -2,19 +2,17 @@ import { $, el, icon, micSelect, monitorMap } from './parts.js'
 
 let state, recording = false
 
-const keyName = (key) => key.replace('Control', 'Ctrl').split('+').join(' + ')
-
 function drawStatus({ status: s }) {
   const box = $('#status')
   const key = JSON.stringify(s)
   if (box.dataset.key === key) return
   box.dataset.key = key
-  box.className = s.alert ? 'alert' : s.code === 'muted' ? 'off' : ''
-  const name = s.alert ? 'alert' : { muted: 'off', 'user-muted': 'off', paused: 'pause' }[s.code] ?? 'on'
-  const body = el('div', {}, el('b', { textContent: s.title }), el('p', { class: 'sub', textContent: s.detail }))
+  $('#stage').className = `stage ${s.alert ? 'alert' : s.code === 'muted' ? 'quiet' : ''}`
+  const name = s.alert ? 'alert' : { muted: 'off', 'user-muted': 'off', paused: 'pause' }[s.code]
+  const title = el('b', { html: name ? icon(name) : '' }, s.title)
+  box.replaceChildren(title, el('p', { class: 'sub', textContent: s.detail }))
   // 이 화면에서 바로 고를 수 있으므로 '고르기' 단추는 두지 않는다.
-  if (s.action && s.action !== 'panel') body.append(el('button', { class: 'btn', textContent: s.actionLabel, onclick: () => shh.do(s.action) }))
-  box.replaceChildren(el('span', { html: icon(name) }), body)
+  if (s.action && s.action !== 'panel') box.append(el('button', { class: 'btn', textContent: s.actionLabel, onclick: () => shh.do(s.action) }))
 }
 
 function drawWindows({ windows }) {
@@ -26,7 +24,7 @@ function drawWindows({ windows }) {
   list.replaceChildren(
     ...(windows.length
       ? windows.map((w) =>
-          el('li', {}, el('span', { textContent: w.title, title: w.title }), el('button', { class: 'switch', html: '<i></i>', onclick: () => shh.do('guard', { ...w, on: !w.guarded }), attr: { role: 'switch', 'aria-checked': w.guarded, 'aria-label': `${w.title}에서 치면 마이크 끄기` } })),
+          el('li', { class: w.guarded ? '' : 'off' }, el('span', { textContent: w.title, title: w.title }), el('button', { class: 'switch', html: '<i></i>', onclick: () => shh.do('guard', { ...w, on: !w.guarded }), attr: { role: 'switch', 'aria-checked': w.guarded, 'aria-label': `${w.title}에서 치면 마이크 끄기` } })),
         )
       : [el('li', { class: 'sub', textContent: '글을 치면 그 창이 여기에 나타납니다.' })]),
   )
@@ -36,7 +34,8 @@ function drawWindows({ windows }) {
 function drawKey({ hotkey, hotkeyOk }) {
   const b = $('#key')
   b.classList.toggle('rec', recording)
-  b.textContent = recording ? '새 단축키 누르기' : hotkey ? keyName(hotkey) : '정하기'
+  b.replaceChildren(...(recording ? ['새 단축키 누르기'] : hotkey ? hotkey.replace('Control', 'Ctrl').split('+').map((k) => el('kbd', { textContent: k })) : ['정하기']))
+  b.ariaLabel = `지금 창 바로 보호 단축키 ${hotkey ?? '없음'}, 바꾸기`
   const note = $('#keynote')
   note.classList.toggle('bad', !hotkeyOk && !recording)
   note.textContent = recording ? 'Ctrl이나 Alt와 함께. Esc는 취소' : hotkeyOk ? '방송 모니터에서도 작동합니다.' : '다른 앱이 쓰는 단축키입니다.'
@@ -46,7 +45,7 @@ function draw(s) {
   state = s
   $('#power').setAttribute('aria-checked', !s.paused)
   drawStatus(s)
-  monitorMap($('#map'), { displays: s.displays, broadcast: s.broadcast, width: 310, height: 120, label: '방송 모니터' })
+  monitorMap($('#map'), { displays: s.displays, broadcast: s.broadcast, width: 312, height: 108, label: '방송 모니터' })
   micSelect($('#mic'), s)
   drawWindows(s)
   drawKey(s)

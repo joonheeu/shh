@@ -44,12 +44,15 @@ export function monitorMap(box, { displays, broadcast, thumbs = {}, width, heigh
     ...displays.map((d) => {
       const on = d.id === broadcast
       const cap = on
-        ? el('span', { class: 'cap', html: '<span class="dot"></span><span>방송에 나감</span>' })
+        ? el('span', { class: 'cap', html: '<span class="dot"></span><span>방송</span>' })
         : broadcast
-          ? el('span', { class: 'cap mute', html: `${icon('off')}<span>치면 마이크 꺼짐</span>` })
+          ? el('span', { class: 'cap mute', html: `${icon('off')}<span>치면 꺼짐</span>` })
           : el('span', { class: 'cap', textContent: d.name })
       const scr = el('span', { class: 'scr' }, cap)
-      if (thumbs[d.id]) scr.style.backgroundImage = `url("${thumbs[d.id]}")`
+      if (thumbs[d.id]) {
+        scr.classList.add('pic')
+        scr.style.backgroundImage = `url("${thumbs[d.id]}")`
+      }
       const input = el('input', { type: 'radio', name: 'monitor', checked: on, onchange: () => shh.do('monitor', d.id), attr: { 'aria-label': `${d.name}${d.label ? `, ${d.label}` : ''}` } })
       const node = el('label', { title: d.label || d.name }, input, scr)
       node.style.cssText = `left:${(d.rect.x - x0) * k + gap / 2}px;top:${(d.rect.y - y0) * k + gap / 2}px;width:${d.rect.w * k - gap}px;height:${d.rect.h * k - gap}px`
@@ -65,7 +68,10 @@ export function micSelect(select, { mics, mic }) {
   if (select.dataset.key === key) return
   select.dataset.key = key
   select.disabled = !list.length
-  select.replaceChildren(...(list.length ? list : [{ id: '', name: '연결된 마이크 없음' }]).map((m) => el('option', { value: m.id, textContent: m.name })))
+  // 이름이 길면 한 줄로 줄여 보여 주려고 고른 값을 담는 요소를 직접 둔다.
+  const shown = el('button', {}, document.createElement('selectedcontent'))
+  select.replaceChildren(shown, ...(list.length ? list : [{ id: '', name: '연결된 마이크 없음' }]).map((m) => el('option', { value: m.id, textContent: m.name })))
   select.value = mic?.id ?? ''
+  select.title = mic?.name ?? ''
   select.onchange = () => shh.do('mic', select.value)
 }

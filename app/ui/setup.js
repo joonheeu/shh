@@ -7,7 +7,7 @@ let state, thumbs = {}
 
 function draw(s) {
   state = s
-  monitorMap($('#map'), { displays: s.displays, broadcast: s.broadcast, thumbs, width: 512, height: 190, label: '방송에 나가는 모니터' })
+  monitorMap($('#map'), { displays: s.displays, broadcast: s.broadcast, thumbs, width: 512, height: 176, label: '방송에 나가는 모니터' })
   micSelect($('#mic'), s)
   $('#single').hidden = s.displays.length > 1
   $('#next').disabled = !s.broadcast || !s.mic || !s.mics.some((m) => m.id === s.mic.id)
@@ -42,6 +42,8 @@ async function openMic() {
   level = ctx.createAnalyser()
   level.fftSize = 2048
   ctx.createMediaStreamSource(stream).connect(level)
+  // 소리 처리가 실제로 돌기 시작한 뒤에 넘겨야 처음 친 소리를 놓치지 않는다.
+  await ctx.resume()
   return stream
 }
 
@@ -81,34 +83,36 @@ function paint(head) {
   const cv = $('#cv'), r = devicePixelRatio, w = cv.clientWidth, h = cv.clientHeight
   if (cv.width !== w * r) { cv.width = w * r; cv.height = h * r }
   const x = cv.getContext('2d')
-  const css = getComputedStyle(document.documentElement)
-  const color = (n) => { cv.style.color = `var(${n})`; return getComputedStyle(cv).color }
+  const css = getComputedStyle(cv)
+  const color = (n) => css.getPropertyValue(n)
   x.setTransform(r, 0, 0, r, 0, 0)
   x.clearRect(0, 0, w, h)
   const end = peaks.at(-1)?.at ?? 0
-  const span = rec ? Math.max(8000, end) : end || 1
+  const span = rec ? Math.max(5000, end) : end || 1
   const X = (t) => (t / span) * w
   marks.forEach((m, i) => {
     if (!m.muted) return
-    const to = marks[i + 1]?.at ?? peaks.at(-1)?.at ?? m.at
-    x.fillStyle = css.getPropertyValue('--quiet')
+    const to = marks[i + 1]?.at ?? end
+    x.fillStyle = color('--quiet')
     x.fillRect(X(m.at), 0, Math.max(1, X(to) - X(m.at)), h)
   })
-  const step = 4
+  const step = 5, mid = h / 2 + 8
   const cols = new Map()
   for (const p of peaks) { const c = Math.floor(X(p.at) / step); if (p.v >= (cols.get(c)?.v ?? 0)) cols.set(c, p) }
-  const noise = color('--noise'), quiet = css.getPropertyValue('--on-quiet')
-  for (const [c, p] of cols) {
-    const H = Math.max(2, Math.min(1, p.v * 1.6) * (h - 36))
-    x.fillStyle = mutedAt(p.at) && p.v < LOUD ? quiet : noise
-    x.fillRect(c * step, h - 8 - H, 2, H)
+  for (let c = 0; c < w / step; c++) {
+    const p = cols.get(c)
+    const H = Math.max(3, Math.min(1, (p?.v ?? 0) * 1.6) * (h - 56))
+    x.fillStyle = !p ? '#3a3b40' : mutedAt(p.at) ? color('--on-quiet') : p.v < LOUD ? '#77787e' : '#ffffff'
+    x.beginPath()
+    x.roundRect(c * step + 1, mid - H / 2, 3, H, 1.5)
+    x.fill()
   }
   x.font = '600 12px Pretendard'
-  x.fillStyle = color('--ink-2')
-  x.fillText(peaks.length ? '보호 전' : '치면 여기에 소리가 나타납니다', 8, 18)
   const m = marks.find((m) => m.muted)
-  if (m) { x.fillStyle = quiet; x.fillText('마이크 꺼짐', X(m.at) + 8, 18) }
-  if (head != null) { x.fillStyle = color('--ink'); x.fillRect(X(head), 0, 2, h) }
+  x.fillStyle = color('--stage-ink-2')
+  if (!m || X(m.at) > 76) x.fillText(peaks.length ? '보호 전' : '치면 여기에 소리가 나타납니다', 24, 20)
+  if (m) { x.fillStyle = color('--on-quiet'); x.fillText('마이크 꺼짐', X(m.at) + 10, 20) }
+  if (head != null) { x.fillStyle = m && head >= m.at && mutedAt(head) ? color('--on-quiet') : '#ffffff'; x.fillRect(X(head), 0, 2, h) }
 }
 
 function say(name, title, detail, bad) {
@@ -143,7 +147,8 @@ function reset() {
   peaks = []; marks = []
   $('#play').disabled = true
   $('#try').value = ''
-  $('#result').replaceChildren()
+  $('#result').className = ''
+  $('#result').replaceChildren(el('p', { class: 'sub', textContent: '녹음한 소리는 이 창을 닫으면 지워집니다.' }))
   paint()
 }
 
@@ -206,7 +211,6 @@ const show = (a, b) => { $(a).hidden = true; $(b).hidden = false; $(b).className
 $('#next').onclick = () => { show('#s1', '#s2'); reset(); prepare().catch(() => {}); $('#try').focus() }
 $('#back').onclick = () => { reset(); closeMic(); show('#s2', '#s1'); $('#next').focus() }
 $('#start').onclick = () => { reset(); closeMic(); shh.do('start') }
-matchMedia('(prefers-color-scheme: dark)').onchange = () => paint()
 playing(false)
 
 shh.onState(draw)
