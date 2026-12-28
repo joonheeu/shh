@@ -161,7 +161,6 @@ function open(page, options) {
   const w = new BrowserWindow({
     show: false,
     title: '쉿',
-    icon: path.join(here, '../assets/icon.png'),
     ...options,
     webPreferences: { preload: path.join(here, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false },
   })

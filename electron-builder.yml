@@ -18,7 +18,7 @@ extraResources:
 electronLanguages: [ko, en-US]
 win:
   target: nsis
-  icon: assets/icon.png
+  icon: assets/icon.ico
 nsis:
   # 사용자 폴더에 설치해 관리자 권한을 묻지 않는다.
   oneClick: true
