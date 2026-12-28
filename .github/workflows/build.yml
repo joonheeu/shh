@@ -40,6 +40,13 @@ jobs:
       - run: cargo test --locked --manifest-path helper/Cargo.toml
       - run: pnpm dist:win
         if: github.ref_type != 'tag'
+      # 파일을 동시에 올리면서 초안이 여러 개로 갈라지지 않게 먼저 하나를 만들어 둔다.
+      - name: 릴리스 초안 만들기
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes ""
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: pnpm release:win
         if: github.ref_type == 'tag'
         env:
