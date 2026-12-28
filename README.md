@@ -44,6 +44,12 @@ pnpm test   # 음소거 규칙과 강제 종료 복구 검사
 
 Windows 설치 파일은 `pnpm dist:win`으로 만들고 `builds/`에 생긴다. `rustup target add x86_64-pc-windows-gnu`와 mingw-w64가 먼저 있어야 한다.
 
+## 기여
+
+코드를 몰라도 기여할 수 있다. 불편한 점은 [이슈](https://github.com/joonheeu/shh/issues)로 알려 주면 되고, Claude Code나 Codex 같은 AI 코딩 에이전트에게 맡겨 필요한 기능을 직접 넣을 수도 있다. [기여 안내](CONTRIBUTING.md)에 개발자가 아닌 사람이 복사해 쓸 수 있는 [에이전트 요청문](CONTRIBUTING.md#에이전트와-함께-고치기)이 순서대로 있다.
+
+PR을 올리면 GitHub가 검사를 돌리고 Windows 설치 파일을 만들어 주므로, 개발 도구를 설치하지 않은 PC에서도 바뀐 쉿을 써 볼 수 있다.
+
 ## 의견
 
 앱의 '정보와 한계' 화면이나 daniel@udit.cc로 보낸다.
