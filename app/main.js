@@ -88,7 +88,8 @@ function configure() {
 function refresh() {
   const s = snapshot()
   for (const w of [setup, panel, sim?.window()]) if (w && !w.isDestroyed()) w.webContents.send('state', s)
-  if (tray) {
+  // 끄는 중에는 트레이를 먼저 없애고 보조 프로그램을 기다리는데, 그사이에도 소식이 온다.
+  if (tray && !tray.isDestroyed()) {
     const icon = s.status.alert ? 'alert' : s.muted ? 'off' : ['paused', 'starting'].includes(s.status.code) ? 'paused' : 'on'
     tray.setImage(trayIcon(icon))
     tray.setToolTip(`쉿 · ${s.status.title}`)
