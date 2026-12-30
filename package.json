@@ -1,7 +1,7 @@
 {
   "name": "shh",
   "productName": "쉿",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "방송에 안 보이는 창에 글을 칠 때 마이크를 잠깐 끄는 Windows 앱",
   "license": "MIT",
   "author": "joonheeu",

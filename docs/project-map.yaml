@@ -1,7 +1,7 @@
-# Checked: 2026-12-28
+# Checked: 2026-12-30
 version: 1
 goal: 방송하는 사람이 시청자에게 안 보이는 창에 치는 글을 타건음으로 추론하지 못하게 한다
-release: 0.1.0 첫 공개 (Windows x64)
+release: 0.1.1 첫 공개 (Windows x64)
 stages:
   plan:
     status: done
